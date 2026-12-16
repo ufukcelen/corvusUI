@@ -76,18 +76,28 @@ def ensure_corvus_assets(p_dir):
         pass
 
 
-    # Check if ETS2 templates need update by comparing size with GitHub
-    for aep_rel in ["ETS2/Tır/tir.aep", "ETS2/Otobüs/otobus.aep"]:
+    # Check if ETS2 & Memleket templates need update by comparing size & Git blob SHA with GitHub
+    for aep_rel in ["ETS2/Tır/tir.aep", "ETS2/Otobüs/otobus.aep", "Memleket Duyuru/memlketDuyAe.aep"]:
         local_aep = os.path.join(p_dir, aep_rel)
         try:
-            import urllib.request, json
+            import urllib.request, json, hashlib
             from urllib.parse import quote
             api_url = f"https://api.github.com/repos/ufukcelen/Corvus/contents/{quote(aep_rel)}?ref=main"
             req = urllib.request.Request(api_url, headers={"User-Agent": "Mozilla/5.0 (CorvusMac)"})
             with urllib.request.urlopen(req, timeout=5) as resp:
                 meta = json.loads(resp.read().decode("utf-8"))
                 remote_size = meta.get("size")
-                if remote_size and (not os.path.exists(local_aep) or os.path.getsize(local_aep) != remote_size):
+                remote_sha = meta.get("sha")
+                needs_update = not os.path.exists(local_aep)
+                if not needs_update and remote_size and os.path.getsize(local_aep) != remote_size:
+                    needs_update = True
+                if not needs_update and remote_sha:
+                    with open(local_aep, "rb") as f_chk:
+                        local_bytes = f_chk.read()
+                    local_sha = hashlib.sha1(b"blob %d\0" % len(local_bytes) + local_bytes).hexdigest()
+                    if local_sha != remote_sha:
+                        needs_update = True
+                if needs_update and (remote_size or remote_sha):
                     sys.stderr.write(f"[CORVUS] Guncel {os.path.basename(aep_rel)} ({remote_size} byte) GitHub'dan indiriliyor...\n")
                     raw_url = meta.get("download_url") or f"https://raw.githubusercontent.com/ufukcelen/Corvus/main/{quote(aep_rel)}"
                     raw_req = urllib.request.Request(raw_url, headers={"User-Agent": "Mozilla/5.0 (CorvusMac)"})

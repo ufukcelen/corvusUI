@@ -361,7 +361,7 @@ struct SettingsView: View {
                 .foregroundColor(AppTheme.accentCyan)
             
             VStack(alignment: .leading, spacing: 3) {
-                Text("Yeni Corvus Mac Sürümü Hazır (\(manager.latestAppTag ?? "v0.3.6"))")
+                Text("Yeni Corvus Mac Sürümü Hazır (\(manager.latestAppTag ?? "v0.3.8"))")
                     .font(.subheadline.weight(.semibold))
                     .foregroundColor(AppTheme.textPrimary)
                 Text("Şu an çalışan sürüm: v\(manager.appVersion). Otomatik güncelleme GitHub Release paketini indirip uygulamayı anında yenisiyle değiştirecektir.")
@@ -695,6 +695,10 @@ struct ChangelogSheet: View {
     @Environment(\.dismiss) var dismiss
     
     let changelogs: [(version: String, date: String, items: [String])] = [
+        ("v0.3.8", "Aralık 2026", [
+            "🎞️ Filtresiz Memleket Havası (memlketDuyAe.aep): After Effects proje dosyası renk derinliği 32-bit'ten 8-bit'e (8 bpc) düşürüldü; daha hızlı render ve düşük bellek kullanımı sağlandı.",
+            "🔄 SHA Tabanlı Şablon Senkronizasyonu: memlketDuyAe.aep dosyası GitHub otomatik güncelleme listesine eklendi ve dosya boyutu değişmeyen güncellemeler için Git SHA kontrolü devreye alındı."
+        ]),
         ("v0.3.7", "Kasım 2026", [
             "🚛 Güncel Tır Şablonu (tir.aep): Yeni After Effects şablonu entegre edildi ve tüm kullanıcılar için GitHub otomatik güncellemesi eklendi.",
             "🧹 Masaüstü Temizliği: ETS2 şablonları ve görsel varlıkları masaüstüne kopyalanmaz; doğrudan The Projeler ve CorvusEngine dizinlerinden okunur. Masaüstünde sadece nihai çıktı klasörü oluşturulur.",
